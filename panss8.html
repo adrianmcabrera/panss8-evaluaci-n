@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>PANSS-8 - Evaluación de Remisión</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f6f8;
+      margin: 20px;
+      color: #333;
+    }
+    .encabezado {
+      text-align: center;
+      margin-bottom: 20px;
+      padding: 10px;
+      background: #e8f0fe;
+      border-radius: 10px;
+      border: 1px solid #cdddfb;
+    }
+    .encabezado h2 {
+      margin: 5px 0;
+      font-size: 1.4em;
+      color: #2c3e50;
+    }
+    .encabezado p {
+      margin: 2px 0;
+      font-size: 1em;
+      color: #555;
+    }
+    h1 {
+      text-align: center;
+      color: #2c3e50;
+      margin-bottom: 10px;
+    }
+    .formulario {
+      max-width: 700px;
+      margin: auto;
+      background: #fff;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+    label {
+      display: block;
+      margin-top: 15px;
+      font-weight: bold;
+    }
+    select, input[type="date"], input[type="text"] {
+      width: 100%;
+      padding: 8px;
+      margin-top: 5px;
+      border-radius: 5px;
+      border: 1px solid #ccc;
+    }
+    .botones {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 20px;
+    }
+    button {
+      flex: 1;
+      min-width: 120px;
+      padding: 10px;
+      background: #3498db;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #2980b9;
+    }
+    #resultado {
+      margin-top: 20px;
+      font-size: 1.1em;
+      font-weight: bold;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="encabezado">
+    <h2>Hospital José T. Borda</h2>
+    <p>Consultorios Externos Servicio 32</p>
+    <p>Diseño: Dr. Adrián Cabrera - Jefe de Sección</p>
+  </div>
+
+  <h1>PANSS-8 - Evaluación de Remisión</h1>
+  <div class="formulario">
+    <label for="fecha">📅 Fecha de evaluación:</label>
+    <input type="date" id="fecha">
+
+    <label for="idPaciente">🆔 ID paciente (N-A-Año de Nacimiento):</label>
+    <input type="text" id="idPaciente" placeholder="Ejemplo: GM1982">
+
+    <!-- Ítems PANSS-8 -->
+    <label for="P1">Delirios</label>
+    <select id="P1"></select>
+
+    <label for="P2">Desorganización Conceptual</label>
+    <select id="P2"></select>
+
+    <label for="P3">Conducta Alucinatoria</label>
+    <select id="P3"></select>
+
+    <label for="G5">Manierismos</label>
+    <select id="G5"></select>
+
+    <label for="N1">Embotamiento Afectivo</label>
+    <select id="N1"></select>
+
+    <label for="N4">Retracción Social Pasiva</label>
+    <select id="N4"></select>
+
+    <label for="N6">Falta de Espontaneidad y Fluidez en la Conversación</label>
+    <select id="N6"></select>
+
+    <label for="G9">Contenido Inusual del Pensamiento</label>
+    <select id="G9"></select>
+
+    <div class="botones">
+      <button onclick="evaluarRemision()">Evaluar remisión</button>
+      <button onclick="limpiarFormulario()">🧹 Limpiar</button>
+      <button onclick="window.print()">🖨️ Imprimir</button>
+    </div>
+    <div id="resultado"></div>
+  </div>
+
+  <script>
+    function evaluarRemision() {
+      const items = ['P1','P2','P3','G5','N1','N4','N6','G9'];
+      let enRemision = true;
+      let total = 0;
+
+      let psicoticismo = 0;
+      let desorganizacion = 0;
+      let negativos = 0;
+
+      for (let i of items) {
+        const valor = parseInt(document.getElementById(i).value);
+        total += valor;
+        if (valor > 3) enRemision = false;
+
+        if (['P1','P3','G9'].includes(i)) psicoticismo += valor;
+        if (['P2','G5'].includes(i)) desorganizacion += valor;
+        if (['N1','N4','N6'].includes(i)) negativos += valor;
+      }
+
+      const fecha = document.getElementById("fecha").value;
+      const id = document.getElementById("idPaciente").value;
+
+      const resultado = document.getElementById("resultado");
+      resultado.innerHTML = `<strong>🆔 ID paciente:</strong> ${id}<br><strong>📅 Fecha:</strong> ${fecha}<br>`;
+      resultado.innerHTML += enRemision
+        ? `✅ En remisión sintomática según RSWG-cr`
+        : `❌ No cumple criterios de remisión sintomática`;
+
+      resultado.innerHTML += `<br>🧮 Puntuación total PANSS-8: ${total}`;
+      resultado.innerHTML += `<br>🧠 Psicoticismo (P1, P3, G9): ${psicoticismo}`;
+      resultado.innerHTML += `<br>🧠 Desorganización (P2, G5): ${desorganizacion}`;
+      resultado.innerHTML += `<br>🧠 Síntomas Negativos (N1, N4, N6): ${negativos}`;
+    }
+
+    function limpiarFormulario() {
+      document.getElementById("fecha").value = "";
+      document.getElementById("idPaciente").value = "";
+      ['P1','P2','P3','G5','N1','N4','N6','G9'].forEach(id => {
+        document.getElementById(id).selectedIndex = 0;
+      });
+      document.getElementById("resultado").innerHTML = "";
+    }
+
+    const opciones = `
+      <option value="1">Ausente</option>
+      <option value="2">Mínimo</option>
+      <option value="3">Leve</option>
+      <option value="4">Moderado</option>
+      <option value="5">Moderadamente Grave</option>
+      <option value="6">Grave</option>
+      <option value="7">Extremo</option>
+    `;
+    ['P1','P2','P3','G5','N1','N4','N6','G9'].forEach(id => {
+      document.getElementById(id).innerHTML = opciones;
+    });
+  </script>
+</body>
+</html>
